@@ -18,4 +18,4 @@ Movie data and posters come from [The Movie Database (TMDB)](https://www.themovi
 
 ## Status
 
-Planning. The tech stack (most likely SwiftUI) and the project plan come next.
+Planning. See [docs/PLAN.md](docs/PLAN.md) for screens, ranking, visual direction, storage and the tech stack.
