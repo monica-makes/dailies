@@ -102,9 +102,9 @@ There's no Letterboxd import. Monica has no Letterboxd history to bring over (de
 
 ## Accounts and distribution (10+ people)
 
-Each person needs their own private library, and the app needs to get onto their phones. There were two ways to handle accounts. **Monica picked Route B, Supabase with email sign-in (2026-12-11).** Route A is kept below for the record.
+Each person needs their own private library, and the app needs to get onto their phones. There were two ways to handle accounts. **Monica picked Route A, iCloud with no sign-in (2026-12-11).** Route B is kept below for the record.
 
-### Route A: iCloud (not chosen)
+### Route A: iCloud (chosen)
 
 Each person's data is stored in their own private iCloud space through CloudKit. The app has no sign-in screen. Whoever is signed in to iCloud on the iPhone is the account.
 
@@ -114,7 +114,7 @@ Each person's data is stored in their own private iCloud space through CloudKit.
 - **Limits:** iPhone and iPad only, and everyone must be signed in to iCloud. No features that cross between people, such as seeing a friend's list. That's fine, since the app is not social.
 - **Build effort:** low. It's the same SwiftData model with sync turned on.
 
-### Route B: hosted backend, Supabase (chosen)
+### Route B: hosted backend, Supabase (not chosen)
 
 The app gets a real sign-up and sign-in, and everyone's data goes in one database that Monica controls. [Supabase](https://supabase.com) is the simplest fit: a hosted Postgres database with built-in accounts.
 
@@ -124,12 +124,7 @@ The app gets a real sign-up and sign-in, and everyone's data goes in one databas
 - **Extra work:** sign-up, sign-in, password reset and account-deletion screens (Apple requires an in-app way to delete an account), access rules so each person sees only their own rows, and offline caching on the phone. It's roughly two to three weeks more work than Route A.
 - **Good for:** an Android or web version later, or features shared between people.
 
-**How Route B fits with the rest of the plan:**
-
-- SwiftData stays on the phone as a local cache, so the app still opens instantly and works offline. Changes sync to Supabase when there's a connection.
-- Tables: `profiles` (user ID, display name), `titles` (cached TMDB details), `logs`, `rankings`, `tags`, `watchlist`. Each row has a `user_id`, and Postgres row-level security makes sure each person can only read and write their own rows.
-- The app uses the official `supabase-swift` package. The project's URL and public "anon" key ship in the app. That's normal and safe as long as row-level security is on. The secret service key never goes in the app.
-- Sign-in screens: email and password, password reset by email, Sign in with Apple, and delete account.
+Route A gives every person a private, backed-up library without anyone storing their email or password, and it's much less to build. Route B is the way to go later if Android, web, or shared features become wanted.
 
 ### Getting it onto 10+ phones
 
@@ -142,13 +137,13 @@ The app gets a real sign-up and sign-in, and everyone's data goes in one databas
 | Part | Choice | Why |
 |---|---|---|
 | Language and UI | **Swift and SwiftUI** | Native iOS, the best scrolling and image performance, and full control over the look. |
-| Storage | **Supabase** (Postgres + auth), with **SwiftData** as the on-phone cache | Real accounts and one database Monica controls. The local cache keeps it fast and usable offline. |
+| Storage | **SwiftData**, with **CloudKit** sync (Route A) | Built in, no server to run, sync is close to free. Route B would swap in Supabase. |
 | Movie and TV data | **TMDB API** (v3, with a read access token) | Free for non-commercial use, covers movies and TV, has high-quality images. |
 | Images | **Nuke** (Swift package) | Image loading with memory and disk caching. Matters a lot for a poster-heavy app. Plain `AsyncImage` doesn't cache well enough. |
 | Fonts | Bundled open-license fonts | See Visual direction. |
 | Minimum iOS | The current iOS release and the one before it | Covers the phones of a small group of people without supporting old versions. |
 
-The app talks to TMDB for movie data and to Supabase for accounts and everyone's logs. There's no server code of our own to run.
+With Route A there's no backend and no account system. The app talks to TMDB and to iCloud only.
 
 **TMDB rules to follow:** TMDB's terms require crediting them with their logo and the line "This product uses the TMDB API but is not endorsed or certified by TMDB," for example on an About screen. The API key goes in a config file that's left out of git.
 
@@ -157,13 +152,13 @@ The app talks to TMDB for movie data and to Supabase for accounts and everyone's
 ## Build order
 
 1. **Mockups.** Static designs for the main screens, to settle the look.
-2. **Foundation.** Xcode project, Supabase project and tables, sign-up and sign-in, TMDB client, search, title page.
+2. **Foundation.** Xcode project, TMDB client, search, title page.
 3. **Logging and Diary.** Log sheet, SwiftData models, Diary tab.
 4. **Ranking.** Tiers, head-to-head placement, Rankings tab, manual reorder.
 5. **Genres and tags.** Genres tab, genre-filtered rankings, custom tags.
 6. **TV.** Seasons on the title page, season logging, TV ranking list.
 7. **Watchlist, stats, export.**
-8. **Supabase sync and TestFlight** for other people.
+8. **iCloud sync, display name on first launch, then TestFlight** for other people.
 
 Each step is a working app you can use. You could start logging real watches after step 3.
 
@@ -173,4 +168,4 @@ Each step is a working app you can use. You could start logging real watches aft
 2. **TV: per season, per show, or per episode?** Recommended: per season.
 3. **Ranking: head-to-head with tiers, or plain star ratings?** Recommended: head-to-head.
 
-Answered: Monica has a Mac with Xcode. She has no Letterboxd history, so there's no import. Accounts use Supabase with email sign-in.
+Answered: Monica has a Mac with Xcode. She has no Letterboxd history, so there's no import. Accounts use iCloud with no sign-in.
