@@ -1,8 +1,8 @@
 # Dailies: the plan
 
-A personal iOS app for logging what I watch, ranking it, and browsing it by genre. Poster-first and editorial. No social features of any kind.
+An iOS app for logging what you watch, ranking it, and browsing it by genre. Poster-first and editorial. No social features of any kind. Built for Monica first, and meant to work for 10 or more people she shares it with. It won't be sold.
 
-This doc covers what the app does, the screens, how ranking works, how TV fits in, the visual direction, where data lives, and the tech stack. Open questions are at the end.
+This doc covers what the app does, the screens, how ranking works, how TV fits in, the visual direction, where data lives, accounts and getting it onto other people's phones, and the tech stack. Open questions are at the end.
 
 ## What it does
 
@@ -98,24 +98,56 @@ There are two kinds of data:
 
 **Export.** A plain CSV or JSON export of all my data from Settings, so it's never locked in.
 
-**Letterboxd import.** Letterboxd lets you export your account as CSV files (diary, ratings, watchlist). If I have a Letterboxd history, Dailies can import it, match each film to TMDB, and bring its star rating in as a starting tier.
+There's no Letterboxd import. Monica has no Letterboxd history to bring over (decided 2026-12-11).
+
+## Accounts and distribution (10+ people)
+
+Each person needs their own private library, and the app needs to get onto their phones. There are two ways to handle accounts. **Pick one before building starts**, because it decides where data is stored.
+
+### Route A: iCloud (recommended)
+
+Each person's data is stored in their own private iCloud space through CloudKit. The app has no sign-in screen. Whoever is signed in to iCloud on the iPhone is the account.
+
+- **Account details stored:** none are required. The app can ask for a display name on first launch, used only for things like "Monica's Diary", and keep it in that person's own iCloud. No email or password is collected, so there is nothing to leak.
+- **What Monica can see:** nothing of anyone else's. Each library is private to its owner, Monica included as the developer.
+- **Cost:** nothing beyond the $99 developer account. Storage counts against each person's own iCloud quota, and a library of logs is tiny.
+- **Limits:** iPhone and iPad only, and everyone must be signed in to iCloud. No features that cross between people, such as seeing a friend's list. That's fine, since the app is not social.
+- **Build effort:** low. It's the same SwiftData model with sync turned on.
+
+### Route B: hosted backend (Supabase)
+
+The app gets a real sign-up and sign-in, and everyone's data goes in one database that Monica controls. [Supabase](https://supabase.com) is the simplest fit: a hosted Postgres database with built-in accounts.
+
+- **Account details stored:** the basics are an **email** (to sign in and reset a password), a **password**, a **display name**, and a **user ID** the system creates. Supabase's auth service handles passwords and stores only a hash, never the password itself. Sign in with Apple can be offered as well, so people don't have to make a password.
+- **What Monica can see:** everything, in the Supabase dashboard. That's useful for fixing problems, but it makes her responsible for other people's data.
+- **Cost:** Supabase's free tier easily covers 10–50 people. Free projects pause after a week with no activity and need a click to wake up. Check current limits before choosing.
+- **Extra work:** sign-up, sign-in, password reset and account-deletion screens (Apple requires an in-app way to delete an account), access rules so each person sees only their own rows, and offline caching on the phone. It's roughly two to three weeks more work than Route A.
+- **Good for:** an Android or web version later, or features shared between people.
+
+**Recommendation: Route A.** It gives every person a private, backed-up library without anyone storing their email or password, and it's much less to build. Move to Route B only if you want Android, web, or shared features.
+
+### Getting it onto 10+ phones
+
+- **TestFlight** is Apple's beta-testing app and the practical way to do this. It needs the **$99/year Apple Developer account**. You upload a build from Xcode, then invite people by email or send a public link. Up to 10,000 external testers are allowed. Each build works for 90 days, so you upload a fresh one at least every three months. The first build sent to external testers goes through a short Apple review.
+- **Without the paid account**, the app only runs on phones you plug into your Mac, and it stops opening after 7 days. That's fine for building and testing on your own phone, but not for 10 people.
+- **The App Store** isn't needed. TestFlight covers a private group indefinitely, as long as you keep uploading builds.
 
 ## Tech stack
 
 | Part | Choice | Why |
 |---|---|---|
 | Language and UI | **Swift and SwiftUI** | Native iOS, the best scrolling and image performance, and full control over the look. |
-| Storage | **SwiftData**, with **CloudKit** sync later | Built in, no server to run, sync is close to free. |
+| Storage | **SwiftData**, with **CloudKit** sync (Route A) | Built in, no server to run, sync is close to free. Route B would swap in Supabase. |
 | Movie and TV data | **TMDB API** (v3, with a read access token) | Free for non-commercial use, covers movies and TV, has high-quality images. |
 | Images | **Nuke** (Swift package) | Image loading with memory and disk caching. Matters a lot for a poster-heavy app. Plain `AsyncImage` doesn't cache well enough. |
 | Fonts | Bundled open-license fonts | See Visual direction. |
-| Minimum iOS | The current iOS release and the one before it | No need for older versions on a personal app. |
+| Minimum iOS | The current iOS release and the one before it | Covers the phones of a small group of people without supporting old versions. |
 
-There's no backend and no account system. The app talks to TMDB and to iCloud only.
+With Route A there's no backend and no account system. The app talks to TMDB and to iCloud only.
 
 **TMDB rules to follow:** TMDB's terms require crediting them with their logo and the line "This product uses the TMDB API but is not endorsed or certified by TMDB," for example on an About screen. The API key goes in a config file that's left out of git.
 
-**Building it requires a Mac with Xcode.** You can run it on your own iPhone with a free Apple ID, but the app stops opening after 7 days until you reinstall it from Xcode. The $99 developer account removes that limit, gives TestFlight for installing over the air, and is needed for iCloud sync.
+**Building it requires a Mac with Xcode.** Monica has one (confirmed 2026-12-11). See Accounts and distribution for what the $99 developer account adds.
 
 ## Build order
 
@@ -126,14 +158,15 @@ There's no backend and no account system. The app talks to TMDB and to iCloud on
 5. **Genres and tags.** Genres tab, genre-filtered rankings, custom tags.
 6. **TV.** Seasons on the title page, season logging, TV ranking list.
 7. **Watchlist, stats, export.**
-8. **iCloud sync and Letterboxd import.**
+8. **Accounts and sync** (iCloud or Supabase, whichever route is picked), then **TestFlight** for other people.
 
 Each step is a working app you can use. You could start logging real watches after step 3.
 
 ## Open questions
 
-1. **Do you have a Mac with Xcode?** The native build needs one. If not, the fallback is a cross-platform app (React Native with Expo) that can be built in the cloud, but it would give up some of the polish this plan is aiming for.
-2. **Do you have, or want, the $99 Apple Developer account?** It's not needed to start. It's needed for TestFlight, for no 7-day reinstalls, and for iCloud sync.
+1. **Accounts: Route A (iCloud) or Route B (Supabase)?** Recommended: A. This needs an answer before building starts.
+2. **Will you get the $99 Apple Developer account?** It isn't needed to start building, but it's required to get the app onto other people's phones.
 3. **TV: per season, per show, or per episode?** Recommended: per season.
 4. **Ranking: head-to-head with tiers, or plain star ratings?** Recommended: head-to-head.
-5. **Do you have Letterboxd history to import?** If yes, the import moves up in the build order.
+
+Answered: Monica has a Mac with Xcode. She has no Letterboxd history, so there's no import.
