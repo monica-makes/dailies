@@ -74,7 +74,8 @@ TMDB covers TV fully: shows, seasons, episodes, posters for each season, cast an
 The reference is A24 and Neon: their posters, their title cards, their Instagram. That means confident type, a lot of empty space, the image doing most of the work, and nothing that looks like a default iOS app.
 
 - **Images first.** Posters and backdrops are large and edge to edge. The Diary month view and the Genre tiles are mostly image.
-- **Type.** A serif display face for titles and headlines, set large and tight. A plain grotesk for body text. A monospaced face, small and in caps, for metadata (year, runtime, director, rank numbers), like film credits. Free options that fit: *Instrument Serif* or *Fraunces* for display, *Inter* for body, *JetBrains Mono* or *IBM Plex Mono* for metadata. All are open-licensed and can ship in the app.
+- **Type.** **PP Neue Montreal** (by Pangram Pangram) is the core font, used across its full range of weights for body text, buttons, labels and metadata (decided 2026-12-12). Metadata (year, runtime, director, rank numbers) is set small, in caps, with wide letter spacing, like film credits. The "Dailies" wordmark and big headlines stay in a serif display face (*Instrument Serif*) for contrast. That can change if Neue Montreal should carry the headlines too.
+- **Font license.** Pangram Pangram's free download is a trial license for personal use only. Bundling the font inside an app that other people install needs a paid license that covers apps. Check Pangram's licensing page and buy the right one before the first TestFlight build goes to anyone else.
 - **Color.** A near-black background and an off-white (cream, not pure white) for text. Each title page pulls its accent color from the poster, so every film's page looks a little different.
 - **Texture.** A faint film-grain overlay on backdrops and the launch screen. Subtle, not a filter.
 - **Motion.** The poster grows into the title page when tapped. The head-to-head screen shows the two posters side by side and the chosen one slides forward. Nothing bouncy.
@@ -141,7 +142,7 @@ Route A gives every person a private, backed-up library without anyone storing t
 | Storage | **SwiftData**, with **CloudKit** sync (Route A) | Built in, no server to run, sync is close to free. Route B would swap in Supabase. |
 | Movie and TV data | **TMDB API** (v3, with a read access token) | Free for non-commercial use, covers movies and TV, has high-quality images. |
 | Images | **Nuke** (Swift package) | Image loading with memory and disk caching. Matters a lot for a poster-heavy app. Plain `AsyncImage` doesn't cache well enough. |
-| Fonts | Bundled open-license fonts | See Visual direction. |
+| Fonts | PP Neue Montreal (paid app license needed before sharing) plus Instrument Serif (open license) | See Visual direction. |
 | Minimum iOS | The current iOS release and the one before it | Covers the phones of a small group of people without supporting old versions. |
 
 With Route A there's no backend and no account system. The app talks to TMDB and to iCloud only.
