@@ -80,7 +80,7 @@ The reference is A24 and Neon: their posters, their title cards, their Instagram
 - **Motion.** The poster grows into the title page when tapped. The head-to-head screen shows the two posters side by side and the chosen one slides forward. Nothing bouncy.
 - **Dark mode only** at first. It suits the look, and it halves the design work.
 
-Before writing screens, I'll make a static mockup of the Diary, Rankings, Genres and a Title page so we can agree on the look first.
+Mockups are drawn at iPhone Pro Max size (440 × 956 points), Monica's phone, and checked at the smallest supported width (375 points). Before writing screens, I'll make a static mockup of the Diary, Rankings, Genres and a Title page so we can agree on the look first.
 
 ## Data and storage
 
@@ -108,6 +108,7 @@ Each person needs their own private library, and the app needs to get onto their
 
 Each person's data is stored in their own private iCloud space through CloudKit. The app has no sign-in screen. Whoever is signed in to iCloud on the iPhone is the account.
 
+- **First screen:** a welcome screen with the Dailies name, a Sign in with Apple button (which gives the app your name and a stable ID, and nothing to remember), and a "Continue with just a name" option (decided 2026-12-12).
 - **Account details stored:** none are required. The app can ask for a display name on first launch, used only for things like "Monica's Diary", and keep it in that person's own iCloud. No email or password is collected, so there is nothing to leak.
 - **What Monica can see:** nothing of anyone else's. Each library is private to its owner, Monica included as the developer.
 - **Cost:** nothing beyond the $99 developer account. Storage counts against each person's own iCloud quota, and a library of logs is tiny.
