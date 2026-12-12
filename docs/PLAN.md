@@ -78,7 +78,21 @@ The reference is A24 and Neon: their posters, their title cards, their Instagram
 - **Color.** A near-black background and an off-white (cream, not pure white) for text. Each title page pulls its accent color from the poster, so every film's page looks a little different.
 - **Texture.** A faint film-grain overlay on backdrops and the launch screen. Subtle, not a filter.
 - **Motion.** The poster grows into the title page when tapped. The head-to-head screen shows the two posters side by side and the chosen one slides forward. Nothing bouncy.
-- **Dark mode only** at first. It suits the look, and it halves the design work.
+- **Light mode** (palette from a reference screenshot Monica picked, 2026-12-12). Square corners, no shadows, large tight headlines.
+
+  | Role | Color |
+  |---|---|
+  | Background | `#FFFFFF` |
+  | Surface (cards, sheets) | `#F4F3F1` |
+  | Primary / main color, text | `#0E0E0D` (warm near-black) |
+  | Text secondary | `#5B5B5A` |
+  | Text tertiary, placeholders | `#9B9792` |
+  | Divider | `#EAEAEA` |
+  | Input border | 1px `#0E0E0D` |
+  | Primary button | full-width bar at the bottom, `#0E0E0D` fill, white uppercase label |
+  | Secondary button | white, 1px `#0E0E0D` border |
+
+  Field labels are small, uppercase and monospaced. The dark version is kept as an alternative.
 
 Mockups are drawn at iPhone Pro Max size (440 × 956 points), Monica's phone, and checked at the smallest supported width (375 points). Before writing screens, I'll make a static mockup of the Diary, Rankings, Genres and a Title page so we can agree on the look first.
 
